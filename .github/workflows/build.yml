@@ -95,10 +95,9 @@ jobs:
           TAG: ${{ steps.commit.outputs.tag }}
         run: |
           set -euo pipefail
-          tar -czf out/sing-box.tar.gz -C out sing-box
           jq -r '"Upstream roscomvpn tags used:\ngeosite: " + .upstream.geosite + "\ngeoip: " + .upstream.geoip' out/stats.json > notes.txt
           gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --notes-file notes.txt \
-            out/geosite.dat out/geosite.dat.sha256 out/geoip.dat out/geoip.dat.sha256 out/stats.json out/sing-box.tar.gz
+            out/geosite.dat out/geosite.dat.sha256 out/geoip.dat out/geoip.dat.sha256 out/stats.json out/sing-box/*.srs out/sing-box/*.srs.sha256
 
       - name: Warm jsDelivr (non-fatal)
         if: steps.changed.outputs.changed == 'true'

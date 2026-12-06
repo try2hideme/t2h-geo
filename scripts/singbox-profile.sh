@@ -15,7 +15,6 @@ SRS_DIR=${SRS_DIR:-$ROOT/release/sing-box}
 OUT_DIR=${OUT_DIR:-$ROOT/singbox}
 TEMPLATE=${TEMPLATE:-$ROOT/tests/xray-template.json}
 UPDATED=${UPDATED:-$(date -u +%s)}
-SRS_BASE="https://cdn.jsdelivr.net/gh/$REPO@$TAG/release/sing-box"
 PROFILE_URL="https://cdn.jsdelivr.net/gh/$REPO@$TAG/singbox/t2h-route.json"
 
 fail() { echo "singbox-profile FAILED: $*" >&2; exit 1; }
@@ -112,7 +111,8 @@ DERIVED=$(jq '
     }
 ' "$TEMPLATE")
 
-# Verify every referenced .srs exists and compute its sha256.
+# Embed every referenced .srs (base64) with its sha256: the client downloads ONE file (like Happ's single
+# profile) instead of profile + N rule-sets — one point of failure, and the same file ships inside the APK.
 RULE_SETS="[]"
 while IFS= read -r tag; do
   [ -n "$tag" ] || continue
@@ -120,8 +120,8 @@ while IFS= read -r tag; do
   [ -s "$srs" ] || fail "referenced rule-set missing or empty: $srs"
   sha=$(sha256sum "$srs" | awk '{print $1}')
   RULE_SETS=$(jq -n --argjson cur "$RULE_SETS" --arg tag "$tag" \
-    --arg url "$SRS_BASE/$tag.srs" --arg sha "$sha" \
-    '$cur + [{tag: $tag, url: $url, sha256: $sha}]')
+    --arg sha "$sha" --arg data "$(base64 -w0 "$srs")" \
+    '$cur + [{tag: $tag, sha256: $sha, data: $data}]')
 done < <(jq -r '.tags[]' <<< "$DERIVED")
 
 mkdir -p "$OUT_DIR"

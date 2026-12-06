@@ -17,7 +17,7 @@ geoip.dat
 - `t2h-direct-extra` - extra direct networks, `t2h-proxy-ip` - Telegram networks (official `cidr.txt`, refreshed at every build)
 
 sing-box rule-sets (`release/sing-box/`): `geosite-{t2h-direct,t2h-proxy,t2h-block,t2h-lte-whitelist,category-ru}.srs`,
-`geoip-{direct,private,t2h-direct-extra,t2h-proxy-ip}.srs` (with sibling `*.srs.sha256` checksums). Same files as `sing-box.tar.gz` in the release.
+`geoip-{direct,private,t2h-direct-extra,t2h-proxy-ip}.srs` (with sibling `*.srs.sha256` checksums). The same files are attached to each GitHub release.
 
 ## Download
 
@@ -46,11 +46,11 @@ The panel delivers this URL to clients in the subscription response header:
 x-t2h-routing: https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@<TAG>/singbox/t2h-route.json
 ```
 
-The client treats the profile strictly as data (not a raw sing-box config), downloads the referenced `.srs` files, verifies each
-`sha256`, and builds its own sing-box route/DNS config:
+The client treats the profile strictly as data (not a raw sing-box config): one download, decodes the embedded rule-sets, verifies
+each `sha256`, and builds its own sing-box route/DNS config:
 
 - `format` (`1`), `name`, `tag`, `updated` (Unix timestamp)
-- `rule_sets`: `[{tag, url, sha256}]` for every rule-set referenced by `rules`, pinned to `@<TAG>`
+- `rule_sets`: `[{tag, sha256, data}]` for every rule-set referenced by `rules`; `data` is the `.srs` itself (base64), so a client downloads one file (~130 KB) — one point of failure, like Happ's single profile — and the same file can ship inside the app
 - `rules`: derived directly from `tests/xray-template.json` in the same order; matcher fields (`rule_set`, `domain_suffix`, `protocol`)
   within a rule are OR-ed (note: sing-box default rules AND distinct matcher types, so clients must emit a `logical`/`or` rule or split rules
   when a rule has multiple matcher fields); `action` is `proxy`, `direct`, or `reject`

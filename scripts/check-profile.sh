@@ -45,7 +45,7 @@ jq -e '
   | if (.tag | type) != "string" or (.tag | length) == 0 then fail("tag missing") else . end
   | if (.updated | type) != "number" or .updated <= 0 then fail("updated must be positive integer") else . end
 
-  # rule_sets declared, unique tags, valid https url and 64-hex sha256
+  # rule_sets declared, unique tags, embedded base64 data and 64-hex sha256
   | if (.rule_sets | type) != "array" or (.rule_sets | length) == 0 then
       fail("rule_sets must be non-empty array")
     else . end
@@ -55,7 +55,8 @@ jq -e '
     else . end
   | (reduce .rule_sets[] as $rs (true;
       if ($rs.tag | type) != "string" or ($rs.tag | length) == 0 then fail("invalid rule_set tag")
-      elif ($rs.url | type) != "string" or ($rs.url | startswith("https://") | not) then fail("invalid rule_set url: \($rs.url)")
+      elif ($rs.data | type) != "string" or ($rs.data | test("^[A-Za-z0-9+/]+=*$") | not) then fail("invalid base64 data for \($rs.tag)")
+      elif ($rs | has("url")) then fail("rule_set must embed data, not url: \($rs.tag)")
       elif ($rs.sha256 | type) != "string" or ($rs.sha256 | test("^[0-9a-f]{64}$") | not) then fail("invalid sha256 for \($rs.tag)")
       else true end
     )) as $_rs
@@ -100,14 +101,20 @@ jq -e '
 ' "$PROFILE" >/dev/null || fail "schema assertion failed"
 echo "profile schema OK"
 
-# 2. Verify every declared rule-set sha256 matches the local .srs file
-while IFS=$'\t' read -r tag expected_sha; do
-  srs="$SRS_DIR/$tag.srs"
-  [ -s "$srs" ] || fail "declared rule-set file missing: $srs"
+# 2. Decode embedded rule-sets, verify sha256 and that they are byte-identical to the released .srs
+mkdir -p "$TMP/srs"
+while IFS=$'\t' read -r tag expected_sha data; do
+  srs="$TMP/srs/$tag.srs"
+  printf '%s' "$data" | base64 -d > "$srs" || fail "base64 decode failed for $tag"
+  [ -s "$srs" ] || fail "embedded rule-set empty: $tag"
   actual_sha=$(sha256sum "$srs" | awk '{print $1}')
   [ "$actual_sha" = "$expected_sha" ] || fail "sha256 mismatch for $tag: expected $expected_sha, got $actual_sha"
-done < <(jq -r '.rule_sets[] | "\(.tag)\t\(.sha256)"' "$PROFILE")
+  if [ -s "$SRS_DIR/$tag.srs" ]; then
+    cmp -s "$srs" "$SRS_DIR/$tag.srs" || fail "embedded $tag differs from $SRS_DIR/$tag.srs"
+  fi
+done < <(jq -r '.rule_sets[] | "\(.tag)\t\(.sha256)\t\(.data)"' "$PROFILE")
 echo "rule-set sha256 OK"
+SRS_DIR="$TMP/srs"   # sing-box check below runs against the decoded embedded files
 
 # 3. Build full tun-less sing-box 1.12 config from the profile and run sing-box check
 jq --arg srs_dir "$SRS_DIR" '
