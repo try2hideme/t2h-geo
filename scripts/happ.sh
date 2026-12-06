@@ -3,24 +3,35 @@
 # Usage: happ.sh <owner/repo> <tag>
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck disable=SC1091
+. "$ROOT/scripts/profile-common.sh"
 REPO=$1; TAG=$2
 BASE="https://cdn.jsdelivr.net/gh/$REPO@$TAG/release"
-jq -n --arg ip "$BASE/geoip.dat" --arg site "$BASE/geosite.dat" --arg ts "$(date -u +%s)" '{
-  Name: "t2h",
+jq -n \
+  --arg name "$PROFILE_NAME" \
+  --arg rip "$REMOTE_DNS_IP" \
+  --arg rdoh "$REMOTE_DNS_DOH" \
+  --arg dip "$DOMESTIC_DNS_IP" \
+  --arg ddoh "$DOMESTIC_DNS_DOH" \
+  --argjson hosts "$DNS_HOSTS_JSON" \
+  --arg ip "$BASE/geoip.dat" \
+  --arg site "$BASE/geosite.dat" \
+  --arg ts "$(date -u +%s)" '{
+  Name: $name,
   GlobalProxy: "true",
   UseChunkFiles: "false",
-  RemoteDns: "8.8.8.8",
-  DomesticDns: "77.88.8.8",
+  RemoteDns: $rip,
+  DomesticDns: $dip,
   RemoteDNSType: "DoH",
-  RemoteDNSDomain: "https://8.8.8.8/dns-query",
-  RemoteDNSIP: "8.8.8.8",
+  RemoteDNSDomain: $rdoh,
+  RemoteDNSIP: $rip,
   DomesticDNSType: "DoH",
-  DomesticDNSDomain: "https://77.88.8.8/dns-query",
-  DomesticDNSIP: "77.88.8.8",
+  DomesticDNSDomain: $ddoh,
+  DomesticDNSIP: $dip,
   Geoipurl: $ip,
   Geositeurl: $site,
   LastUpdated: $ts,
-  DnsHosts: { "lkfl2.nalog.ru": "213.24.64.175", "lknpd.nalog.ru": "213.24.64.181" },
+  DnsHosts: ($hosts | map_values(.[0])),
   RouteOrder: "block-proxy-direct",
   DirectSites: [], DirectIp: [], ProxySites: [], ProxyIp: [], BlockSites: [], BlockIp: [],
   DomainStrategy: "IPIfNonMatch",

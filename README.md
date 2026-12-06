@@ -17,7 +17,7 @@ geoip.dat
 - `t2h-direct-extra` - extra direct networks, `t2h-proxy-ip` - Telegram networks (official `cidr.txt`, refreshed at every build)
 
 sing-box rule-sets (`release/sing-box/`): `geosite-{t2h-direct,t2h-proxy,t2h-block,t2h-lte-whitelist,category-ru}.srs`,
-`geoip-{direct,private,t2h-direct-extra,t2h-proxy-ip}.srs`. Same files as `sing-box.tar.gz` in the release.
+`geoip-{direct,private,t2h-direct-extra,t2h-proxy-ip}.srs` (with sibling `*.srs.sha256` checksums). Same files as `sing-box.tar.gz` in the release.
 
 ## Download
 
@@ -35,6 +35,31 @@ the profile right after adding. The current deeplink is the content of `happ/t2h
 `tests/xray-template.json` is the reference xray template. Rule order: block, **proxy (`t2h-proxy`) before direct** — so
 `.ru` domains in `t2h-proxy` (e.g. novayagazeta.ru) and services also present in broad direct includes (e.g. GitHub vs `microsoft`)
 are proxied — then direct domains, geoip direct, proxy-ip, bittorrent, final proxy.
+
+## sing-box routing profile
+
+`singbox/t2h-route.json` (format v1) is a declarative routing/DNS profile for sing-box clients, generated on every release
+by `scripts/singbox-profile.sh` alongside `singbox/t2h-route.url` (its tag-pinned jsDelivr URL, single line with no trailing newline).
+The panel delivers this URL to clients in the subscription response header:
+
+```text
+x-t2h-routing: https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@<TAG>/singbox/t2h-route.json
+```
+
+The client treats the profile strictly as data (not a raw sing-box config), downloads the referenced `.srs` files, verifies each
+`sha256`, and builds its own sing-box route/DNS config:
+
+- `format` (`1`), `name`, `tag`, `updated` (Unix timestamp)
+- `rule_sets`: `[{tag, url, sha256}]` for every rule-set referenced by `rules`, pinned to `@<TAG>`
+- `rules`: derived directly from `tests/xray-template.json` in the same order; matcher fields (`rule_set`, `domain_suffix`, `protocol`)
+  within a rule are OR-ed (note: sing-box default rules AND distinct matcher types, so clients must emit a `logical`/`or` rule or split rules
+  when a rule has multiple matcher fields); `action` is `proxy`, `direct`, or `reject`
+- `final`: catch-all action (`proxy` or `direct`)
+- `dns`: `remote` / `domestic` DoH URLs and `hosts` (shared with Happ via `scripts/profile-common.sh`), plus `domestic_rule_sets` and
+  `domestic_domain_suffix` derived from the direct domain rule
+
+`scripts/check-profile.sh` validates the schema, verifies every `.srs` checksum, builds a tun-less sing-box config from the profile,
+and runs `sing-box check` before release.
 
 ## How the build works
 

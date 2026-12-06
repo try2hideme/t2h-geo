@@ -84,5 +84,6 @@ jq -n --slurpfile s "$WORK/gs.json" --slurpfile i "$WORK/gi.json" \
   --arg gst "$ROSCOM_GEOSITE_TAG" --arg git "$ROSCOM_GEOIP_TAG" \
   '{upstream:{geosite:$gst,geoip:$git},geosite:$s[0],geoip:$i[0]}' > "$OUT/stats.json"
 (cd "$OUT" && sha256sum geosite.dat > geosite.dat.sha256 && sha256sum geoip.dat > geoip.dat.sha256)
+(cd "$OUT/sing-box" && for f in *.srs; do sha256sum "$f" > "$f.sha256"; done)
 tar -czf "$OUT/sing-box.tar.gz" -C "$OUT" sing-box
 echo "built into $OUT"
