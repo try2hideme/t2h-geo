@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "name": "t2h",
+  "tag": "202612061725",
+  "updated": 1796577929,
+  "rule_sets": [
+    {
+      "tag": "geosite-t2h-block",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geosite-t2h-block.srs",
+      "sha256": "9b6b4778ecc10fd9ec15184f336afdb79f8b5d13e9ca0bbd54646960333d09aa"
+    },
+    {
+      "tag": "geosite-t2h-proxy",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geosite-t2h-proxy.srs",
+      "sha256": "2a430b072d3dc4bab9d18fcf0d643983572239cabffa48c407f87f94742a4f26"
+    },
+    {
+      "tag": "geosite-t2h-direct",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geosite-t2h-direct.srs",
+      "sha256": "4d2b34d71c5c2d84e62c37ac9923827148ef58366ccaf45898b4cb196c1e9a93"
+    },
+    {
+      "tag": "geosite-category-ru",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geosite-category-ru.srs",
+      "sha256": "8a2ba056d0a53da9b1e69b42ac3d389be497dc1601163853cee3cf9ec9a715d2"
+    },
+    {
+      "tag": "geoip-direct",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geoip-direct.srs",
+      "sha256": "c2d0eee751212cf2152ce4e544d09f7e11621ac4c9d4249154a8dd25e8afe2d7"
+    },
+    {
+      "tag": "geoip-private",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geoip-private.srs",
+      "sha256": "b9745925a5a0f8d720df4d84e7faba6105e210bea7b29bda31e4dd5db3e48df3"
+    },
+    {
+      "tag": "geoip-t2h-direct-extra",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geoip-t2h-direct-extra.srs",
+      "sha256": "76b2cdc99239e4b0bf8336d77fa15b57f0001c809c211ad4d263c1f4c211f9a8"
+    },
+    {
+      "tag": "geoip-t2h-proxy-ip",
+      "url": "https://cdn.jsdelivr.net/gh/try2hideme/t2h-geo@202612061725/release/sing-box/geoip-t2h-proxy-ip.srs",
+      "sha256": "eb45920ae104c82526a815f8033c614827fe24a3ce40d81b9e4af75a1552c452"
+    }
+  ],
+  "rules": [
+    {
+      "rule_set": [
+        "geosite-t2h-block"
+      ],
+      "action": "reject"
+    },
+    {
+      "rule_set": [
+        "geosite-t2h-proxy"
+      ],
+      "action": "proxy"
+    },
+    {
+      "rule_set": [
+        "geosite-t2h-direct",
+        "geosite-category-ru"
+      ],
+      "domain_suffix": [
+        "ru",
+        "su",
+        "xn--p1ai"
+      ],
+      "action": "direct"
+    },
+    {
+      "rule_set": [
+        "geoip-direct",
+        "geoip-private",
+        "geoip-t2h-direct-extra"
+      ],
+      "action": "direct"
+    },
+    {
+      "rule_set": [
+        "geoip-t2h-proxy-ip"
+      ],
+      "action": "proxy"
+    },
+    {
+      "protocol": [
+        "bittorrent"
+      ],
+      "action": "direct"
+    }
+  ],
+  "final": "proxy",
+  "dns": {
+    "remote": "https://8.8.8.8/dns-query",
+    "domestic": "https://77.88.8.8/dns-query",
+    "domestic_rule_sets": [
+      "geosite-t2h-direct",
+      "geosite-category-ru"
+    ],
+    "domestic_domain_suffix": [
+      "ru",
+      "su",
+      "xn--p1ai"
+    ],
+    "hosts": {
+      "lkfl2.nalog.ru": [
+        "213.24.64.175"
+      ],
+      "lknpd.nalog.ru": [
+        "213.24.64.181"
+      ]
+    }
+  }
+}
