@@ -1,14 +1,14 @@
 {
   "upstream": {
-    "geosite": "202610120948",
-    "geoip": "202612040409"
+    "geosite": "202612050717",
+    "geoip": "202612051150"
   },
   "geosite": {
-    "apple": 92,
+    "apple": 98,
     "category-ads": 2,
     "category-geoblock-ru": 881,
     "category-ru": 60,
-    "epicgames": 27,
+    "epicgames": 26,
     "escapefromtarkov": 4,
     "faceit": 2,
     "github": 28,
@@ -22,7 +22,7 @@
     "riot": 54,
     "steam": 40,
     "t2h-block": 741,
-    "t2h-direct": 1135,
+    "t2h-direct": 1141,
     "t2h-lte-whitelist": 465,
     "t2h-proxy": 261,
     "telegram": 26,
