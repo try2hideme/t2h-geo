@@ -1,7 +1,7 @@
 {
   "upstream": {
     "geosite": "202612050717",
-    "geoip": "202612251022"
+    "geoip": "202612291050"
   },
   "geosite": {
     "apple": 98,
@@ -34,7 +34,7 @@
     "youtube": 177
   },
   "geoip": {
-    "direct": 36614,
+    "direct": 36609,
     "private": 27,
     "t2h-direct-extra": 1,
     "t2h-proxy-ip": 11,
